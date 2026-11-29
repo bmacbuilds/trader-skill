@@ -20,8 +20,10 @@ import pytest
 import traderos
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-INSTALL = ROOT / "storefront" / "install.sh"
-README = ROOT / "storefront" / "README.md"
+# In the dev repository the public files sit in storefront/; the public repository has them at its root.
+FRONT = ROOT / "storefront" if (ROOT / "storefront").is_dir() else ROOT
+INSTALL = FRONT / "install.sh"
+README = FRONT / "MORE.md"  # the short README's rest holds the install notes
 
 pytestmark = pytest.mark.skipif(shutil.which("bash") is None, reason="the installer is a bash script")
 

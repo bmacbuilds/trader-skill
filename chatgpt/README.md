@@ -7,7 +7,7 @@ TraderOS helps you investigate markets, turn trading ideas into testable strateg
 ## Start in a chat
 
 1. Open Claude or ChatGPT and start a new conversation.
-2. Paste this repository URL as your message: `https://github.com/bmacbuilds/trader-skill/tree/main/chatgpt`
+2. Paste this repository URL as your message: `https://github.com/bmacbuilds/trader-skill/tree/v2.1.0/chatgpt`
 3. Once it has read the README, say `/trader` or ask a research question in ordinary language.
 
 That's it. No scripts, API keys, account registration, or lengthy starter prompt.
