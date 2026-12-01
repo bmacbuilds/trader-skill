@@ -24,7 +24,7 @@ Then type **`/trader`**. That's it: pick what you want to do and go. Nothing els
 
 In the Claude app, results last for that chat, and downloading prices needs network access turned on for code execution in your settings; otherwise use web research, your own CSV file or the practice data.
 
-Using ChatGPT instead? Paste [github.com/bmacbuilds/trader-skill/tree/v2.1.0/chatgpt](https://github.com/bmacbuilds/trader-skill/tree/v2.1.0/chatgpt) into a ChatGPT chat.
+Using ChatGPT instead? Paste [github.com/bmacbuilds/trader-skill/tree/v2.2.0/chatgpt](https://github.com/bmacbuilds/trader-skill/tree/v2.2.0/chatgpt) into a ChatGPT chat.
 
 ## What /trader gives Claude
 
@@ -46,7 +46,7 @@ Free and open source. It runs on your computer, with no account, no sign-up and 
 
 The line above runs [install.sh](install.sh), a short script you can read first. It:
 - installs uv (Astral's official installer) into `~/.local/bin`, only if you do not have it; uv sets up Python 3.12;
-- downloads the current release (v2.1.0) of this repository to `~/.traderos-app` and installs the `traderos` command into uv's tool folder (normally `~/.local/bin`);
+- downloads the current release (v2.2.0) of this repository to `~/.traderos-app` and installs the `traderos` command into uv's tool folder (normally `~/.local/bin`);
 - puts the skill in Claude Code's own skills folder, as `trader`, so `/trader` works in every Claude Code session. If a different skill called trader is already there, it is kept, unchanged, in `~/.traderos-app`, and the installer says where.
 
 It needs no admin password and changes nothing else. Run it again to update. If `traderos` is not found later, add the folder `uv tool dir --bin` prints (normally `~/.local/bin`) to your PATH, for example `export PATH="$HOME/.local/bin:$PATH"` in your `~/.zshrc`.

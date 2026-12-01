@@ -9,6 +9,6 @@ Test trading ideas with Claude: research a stock, test a strategy on real prices
 3. **Look at my own data.** Attach a CSV of prices or trades.
 4. **Show me what Trader can do.**
 
-Its instructions, in one plain text file: https://raw.githubusercontent.com/bmacbuilds/trader-skill/v2.1.0/chatgpt/README.md
+Its instructions, in one plain text file: https://raw.githubusercontent.com/bmacbuilds/trader-skill/v2.2.0/chatgpt/README.md
 
 Free and open source, by Brian MacDonald. It never places a real trade. Everything else, and how to install it in Claude Code: [MORE.md](MORE.md).

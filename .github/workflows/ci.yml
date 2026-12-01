@@ -17,7 +17,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.11", "3.12", "3.13"]
+        # This repository is private, so every job spends the account's minutes. A pull request tests on one Python,
+        # 3.12; main tests all three it supports, so a release (made from main) has 3.11, 3.12 and 3.13 green
+        # (Brian, 11-29, "Go", via OSDev1 on the wall). No check waits on the two a pull request leaves out.
+        python: ${{ fromJSON(github.event_name == 'pull_request' && '["3.12"]' || '["3.11", "3.12", "3.13"]') }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:
