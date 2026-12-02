@@ -230,17 +230,23 @@ def test_the_project_skill_and_the_plugin_copy_are_byte_identical():
 def test_the_plugin_manifest_parses_and_names_the_skill():
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     assert manifest["name"] == "traderos" and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", manifest["name"])
-    assert manifest["version"] == "2.2.0"
+    assert manifest["version"] == "2.3.0"
     assert "/traderos:trader" in manifest["description"]
-    # No public repository, homepage or license yet, and no upstream author: those fields stay out.
-    assert not {"author", "homepage", "repository", "license"} & set(manifest)
-    assert set(manifest) <= {"name", "displayName", "description", "version", "keywords"}
+    # The Claude plugin directory asks for a license and an icon; the root LICENSE is MIT. No upstream author, and the
+    # marketplace entry carries the homepage: those fields stay out.
+    assert manifest["license"] == "MIT" and manifest["icon"] == "./.claude-plugin/icon.png"
+    assert (PLUGIN / manifest["icon"]).read_bytes().startswith(b"\x89PNG")
+    assert not {"author", "homepage", "repository"} & set(manifest)
+    assert set(manifest) <= {"name", "displayName", "description", "version", "keywords", "license", "icon"}
     assert all(isinstance(k, str) for k in manifest.get("keywords", []))
     # The default skills/ scan finds skills/trader; a "skills" path would only add a second scan.
     assert "skills" not in manifest
     assert _frontmatter((PLUGIN_SKILL / "SKILL.md").read_text(encoding="utf-8"))["name"] == "trader"
     files = sorted(_tree(PLUGIN))
-    assert [f for f in files if not f.startswith("skills/trader/")] == [".claude-plugin/plugin.json"]
+    assert [f for f in files if not f.startswith("skills/trader/")] == [
+        ".claude-plugin/icon.png", ".claude-plugin/plugin.json", "README.md"]
+    readme = (PLUGIN / "README.md").read_text(encoding="utf-8")
+    assert "**What it sends:** nothing to us." in readme and "never live" in readme
 
 
 def test_the_marketplace_lists_the_plugin_so_github_installs_it():

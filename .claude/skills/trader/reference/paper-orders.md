@@ -49,10 +49,9 @@ pins the clock for drafting, show, approve and decline (RFC 3339 with its zone);
 
 1. The user makes an Alpaca account and creates **paper trading** API keys in the Alpaca dashboard. Paper keys
    are separate from live keys.
-2. The user puts the keys where TraderOS reads them, themselves, in their own terminal, outside this chat: the
-   environment variables `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY`, or `traderos config set alpaca_paper_key_id`
-   and `traderos config set alpaca_paper_secret_key`, which keep them owner-only in the TraderOS folder. Never run
-   those for them. **Keys never go in the chat.** Never ask for them, never read a file that holds them back into the
+2. The user puts the keys where TraderOS reads them, themselves, in their own terminal, outside this chat:
+   `traderos config set alpaca_paper_key_id` and `traderos config set alpaca_paper_secret_key`, which keep them
+   owner-only in the TraderOS folder. Never run those for them. **Keys never go in the chat.** Never ask for them, never read a file that holds them back into the
    conversation, and if the user pastes a key anyway, tell them to delete that message and make new keys in the
    Alpaca dashboard.
 3. Their policy says `"paper": true` ([risk-budget.md](risk-budget.md)).
