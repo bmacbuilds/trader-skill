@@ -9,7 +9,7 @@ Test trading ideas with Claude: research a stock, test a strategy on real prices
 3. **Look at my own data.** Attach a CSV of prices or trades.
 4. **Show me what Trader can do.**
 
-Its instructions, in one plain text file: https://raw.githubusercontent.com/bmacbuilds/trader-skill/v2.4.0/chatgpt/README.md
+Its instructions, in one plain text file: https://raw.githubusercontent.com/bmacbuilds/trader-skill/v2.4.1/chatgpt/README.md
 
 **What it sends:** nothing to us. Trader has no server, no account, no analytics and no tracking. Only when you ask, it
 fetches prices from Yahoo Finance (Stooq as a fallback) and SEC filings from sec.gov (with the name and email you give it,

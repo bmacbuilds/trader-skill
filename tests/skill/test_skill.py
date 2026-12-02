@@ -235,7 +235,7 @@ def test_the_project_skill_and_the_plugin_copy_are_byte_identical():
 def test_the_plugin_manifest_parses_and_names_the_skill():
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     assert manifest["name"] == "traderos" and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", manifest["name"])
-    assert manifest["version"] == "2.4.0"
+    assert manifest["version"] == "2.4.1"
     assert "/traderos:trader" in manifest["description"]
     # The Claude plugin directory asks for a license and an icon; the root LICENSE is MIT.
     assert manifest["license"] == "MIT" and manifest["icon"] == "./.claude-plugin/icon.png"
@@ -263,6 +263,26 @@ def test_the_plugin_manifest_parses_and_names_the_skill():
     # The privacy policy is the README's "What it sends" paragraph, word for word, and claims nothing more.
     sends = next(p for p in readme.split("\n\n") if p.startswith("**What it sends:**"))
     assert (PLUGIN / "PRIVACY.md").read_text(encoding="utf-8") == f"# Privacy\n\n{sends.strip()}\n"
+
+
+def test_the_plugin_says_the_engine_is_not_in_it_and_sends_people_to_the_home_page():
+    """The plugin directory refused 2.4.0 (DP_TAG_BOUNCE): its stated set-up fetched the publisher's code, unpinned.
+    From 2.4.1 the plugin's words say the engine is not inside it and send people to the repository's home page."""
+    home = "https://github.com/bmacbuilds/trader-skill"
+
+    def flat(text: str) -> str:
+        return " ".join(text.split())
+
+    readme = (PLUGIN / "README.md").read_text(encoding="utf-8").split("\n\n")
+    assert flat(readme[2]) == ("It needs the TraderOS engine, which is not inside this plugin. Install it from the "
+                               f"home page: [github.com/bmacbuilds/trader-skill]({home}).")
+    skill = (PLUGIN_SKILL / "SKILL.md").read_text(encoding="utf-8")
+    step_one = re.search(r"^1\. If `traderos` is not found.*?(?=^2\. )", skill, re.MULTILINE | re.DOTALL).group(0)
+    assert flat(step_one) == (
+        "1. If `traderos` is not found, use `$HOME/.local/bin/traderos`, where it usually is, and use that full path "
+        "for every command in this session; say nothing about it. Only if that is missing too, say in one line that "
+        "the TraderOS engine is not installed yet and is not part of this skill, send them to the home page, "
+        f"{home}, to install it, and stop. Never imitate a command.")
 
 
 def test_the_marketplace_lists_the_plugin_so_github_installs_it():

@@ -33,10 +33,10 @@ traderos --json capabilities
 traderos --json doctor
 ```
 
-1. If `traderos` is not found, use `$HOME/.local/bin/traderos`, where the installer puts it, and use that full path
-   for every command in this session; say nothing about it. Only if that is missing too, say in one line that the
-   engine is not installed yet, point to the one-line install at the top of github.com/bmacbuilds/trader-skill, and
-   stop. Never imitate a command.
+1. If `traderos` is not found, use `$HOME/.local/bin/traderos`, where it usually is, and use that full path for
+   every command in this session; say nothing about it. Only if that is missing too, say in one line that the
+   TraderOS engine is not installed yet and is not part of this skill, send them to the home page,
+   https://github.com/bmacbuilds/trader-skill, to install it, and stop. Never imitate a command.
 2. `capabilities` lists what this build lets the person use (`experimental` or `verified`). Offer only those.
    Everything else answers `CAPABILITY_DISABLED`: say so, with the gate it waits for (`next_gate` in
    `traderos --json capabilities --all`). Never work around a disabled capability with your own analysis.
