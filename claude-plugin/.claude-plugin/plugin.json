@@ -1,8 +1,16 @@
 {
   "name": "traderos",
+  "displayName": "TraderOS",
   "description": "TraderOS for Claude Code: the /traderos:trader skill runs the traderos CLI on this computer for trading research and hypothetical planning, with paper tickets and paper orders only, never live. Not investment advice.",
-  "version": "2.3.0",
+  "version": "2.4.0",
+  "author": {
+    "name": "Brian MacDonald",
+    "url": "https://github.com/bmacbuilds"
+  },
+  "homepage": "https://github.com/bmacbuilds/trader-skill",
+  "repository": "https://github.com/bmacbuilds/trader-skill",
   "license": "MIT",
+  "privacyPolicyUrl": "https://github.com/bmacbuilds/trader-skill/blob/main/claude-plugin/PRIVACY.md",
   "icon": "./.claude-plugin/icon.png",
   "keywords": [
     "claude-code",

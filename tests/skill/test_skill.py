@@ -16,7 +16,8 @@ What is checked:
   * every `--flag` named in the skill's prose (outside code blocks) is a flag the CLI has, or one #13 adds
     (PLANNED_PART_B);
   * the bundles page names no command: export and import are not in this release (OSDev1's cut ruling);
-  * no forbidden promise, no live broker endpoint and no web address but the repository's, with or without a scheme;
+  * no forbidden promise, no live broker endpoint and no web address but the repository's, with or without a scheme
+    (the manifest's author and privacy-policy links aside, each pinned exactly);
   * `traderos doctor` reports where the skill is, or that it is missing, without failing (spec 13.2).
 """
 from __future__ import annotations
@@ -90,6 +91,10 @@ FORBIDDEN = {
     "a web address without a scheme": re.compile(
         rf"(?<![@\w./-])(?!{OWN_REPO})(?:[a-z0-9-]+\.)+{WEB_TLDS}(?![\w-])(?!\.\w)", re.IGNORECASE),
 }
+# The plugin directory's listing links the manifest also carries: the author's profile and the privacy policy page.
+# test_the_plugin_manifest_parses_and_names_the_skill pins both, so only these exact values in the manifest pass.
+LISTING_LINKS = ("https://github.com/bmacbuilds",
+                 "https://github.com/bmacbuilds/trader-skill/blob/main/claude-plugin/PRIVACY.md")
 PROSE_FLAG = re.compile(r"(?<![\w-])--[a-z][a-z0-9-]*")
 
 
@@ -230,23 +235,34 @@ def test_the_project_skill_and_the_plugin_copy_are_byte_identical():
 def test_the_plugin_manifest_parses_and_names_the_skill():
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     assert manifest["name"] == "traderos" and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", manifest["name"])
-    assert manifest["version"] == "2.3.0"
+    assert manifest["version"] == "2.4.0"
     assert "/traderos:trader" in manifest["description"]
-    # The Claude plugin directory asks for a license and an icon; the root LICENSE is MIT. No upstream author, and the
-    # marketplace entry carries the homepage: those fields stay out.
+    # The Claude plugin directory asks for a license and an icon; the root LICENSE is MIT.
     assert manifest["license"] == "MIT" and manifest["icon"] == "./.claude-plugin/icon.png"
     assert (PLUGIN / manifest["icon"]).read_bytes().startswith(b"\x89PNG")
-    assert not {"author", "homepage", "repository"} & set(manifest)
-    assert set(manifest) <= {"name", "displayName", "description", "version", "keywords", "license", "icon"}
+    # The directory's listing shows these: without them it read "Traderos", with no author, links or privacy policy.
+    repo = "https://github.com/bmacbuilds/trader-skill"
+    assert manifest["displayName"] == "TraderOS"
+    assert manifest["author"] == {"name": "Brian MacDonald", "url": "https://github.com/bmacbuilds"}
+    assert manifest["homepage"] == manifest["repository"] == repo
+    # The policy is claude-plugin/PRIVACY.md, which the public export carries at the same path.
+    assert manifest["privacyPolicyUrl"] == f"{repo}/blob/main/claude-plugin/PRIVACY.md"
+    assert set(manifest) <= {"name", "displayName", "description", "version", "author", "homepage", "repository",
+                             "keywords", "license", "privacyPolicyUrl", "icon"}
     assert all(isinstance(k, str) for k in manifest.get("keywords", []))
     # The default skills/ scan finds skills/trader; a "skills" path would only add a second scan.
     assert "skills" not in manifest
     assert _frontmatter((PLUGIN_SKILL / "SKILL.md").read_text(encoding="utf-8"))["name"] == "trader"
     files = sorted(_tree(PLUGIN))
     assert [f for f in files if not f.startswith("skills/trader/")] == [
-        ".claude-plugin/icon.png", ".claude-plugin/plugin.json", "README.md"]
+        ".claude-plugin/icon.png", ".claude-plugin/plugin.json", "PRIVACY.md", "README.md"]
+    # Every file has an extension, except a LICENSE or README.
+    assert all("." in f.rsplit("/", 1)[-1] or f.rsplit("/", 1)[-1] in {"LICENSE", "README"} for f in files)
     readme = (PLUGIN / "README.md").read_text(encoding="utf-8")
     assert "**What it sends:** nothing to us." in readme and "never live" in readme
+    # The privacy policy is the README's "What it sends" paragraph, word for word, and claims nothing more.
+    sends = next(p for p in readme.split("\n\n") if p.startswith("**What it sends:**"))
+    assert (PLUGIN / "PRIVACY.md").read_text(encoding="utf-8") == f"# Privacy\n\n{sends.strip()}\n"
 
 
 def test_the_marketplace_lists_the_plugin_so_github_installs_it():
@@ -349,7 +365,11 @@ def test_every_command_line_is_real(where, line):
 # ---- what the skill never says -----------------------------------------------------------------------------------
 
 def test_no_forbidden_promise_and_no_live_broker_endpoint():
-    texts = {p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8") for p in [*_docs(), MANIFEST]}
+    texts = {p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8") for p in _docs()}
+    manifest = MANIFEST.read_text(encoding="utf-8")
+    for link in LISTING_LINKS:
+        manifest = manifest.replace(f'"{link}"', '""')
+    texts[MANIFEST.relative_to(ROOT).as_posix()] = manifest
     hits = [f"{name}:{n}: {what}: {line.strip()}"
             for name, text in texts.items() for n, line in enumerate(text.splitlines(), 1)
             for what, rx in FORBIDDEN.items() if rx.search(line)]

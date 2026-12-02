@@ -3,7 +3,7 @@
 # ~/.local/bin), and the skill in ~/.claude/skills/trader. No admin password. Safe to run again: a second run updates.
 set -e
 # The release this installer downloads. tests/release/test_install_sh.py keeps it equal to traderos.__version__.
-TAG=v2.3.0
+TAG=v2.4.0
 APP="$HOME/.traderos-app"
 SKILL="$HOME/.claude/skills/trader"
 mkdir -p "$APP" "$HOME/.local/bin" "$HOME/.claude/skills"
