@@ -89,8 +89,22 @@ the backtest after costs against its baselines, runs the ten challenges, and sto
 of `rejected`, `insufficient_evidence` or `candidate_for_paper`. None of them is advice, a permission to trade or a
 promise of returns: `candidate_for_paper` means only that the evidence cleared the bar for a paper test.
 
-Say every challenge that failed, with its finding as printed. Never re-run with tweaked rules to get past the
-holdout: each change is a new trial, recorded in memory, and the Passport counts the trials.
+In the details (section 4), say every challenge that failed, with its finding as printed. Never re-run with
+tweaked rules to get past the holdout: each change is a new trial, recorded in memory, and the Passport counts the
+trials.
+
+**Too few trades on one stock.** One stock rarely gives a rule the trades a verdict needs: the verdict finding says
+how many it had and how many are needed. When a run ends `insufficient_evidence` for that reason, offer the same rule
+on a basket of stocks. The person names the stocks; if they name a group instead ("the big retailers"), list the
+tickers you would use and let them change the list. Fetch them into one dataset, write the same rules with that
+`universe` as a new draft, and they approve it like any other: it is a new trial, counted.
+
+```bash
+traderos --json data fetch COST WMT TGT HD LOW --range 10y --name "five retailers, daily"
+```
+
+Say that a basket tests the rule on those stocks together, never on any one of them, and that the list was chosen
+today (SELECTION_BIAS comes back with it).
 
 ## 4. Explain it, and check every number before you say it
 
@@ -102,6 +116,27 @@ traderos --json passport show PP-... --revision 1 --out passport.md
 traderos --json passport reproduce PP-...
 ```
 
+**The first answer after a run is three plain lines.** Write them from `explain`, check them, and send them as
+checked:
+
+- Which did better, the rule or just holding. The `baseline.buy_and_hold` finding says the rule's net return is
+  "below" or "above" the baseline's: "Just holding did better." or "Your rule did better."
+- The two returns, in the wording the check accepts as written (the tutorial demo's numbers, as an example; only the
+  two numbers change): "On the main test period (development and validation together): your rule's net return
+  2.82%, just holding (the buy and hold baseline) net return 25.32%."
+- The verdict in plain words (`rejected`: "does not hold up"; `insufficient_evidence`: "not enough evidence";
+  `candidate_for_paper`: "holds up so far: worth a paper test, never a promise"), with the verdict finding's reason
+  in a few words and no number: "Verdict: not enough evidence (too few trades to tell)."
+
+Under them, at most three short lines and nothing more: the strongest point against the result (one line, no
+number), the cautions (the limitations that came back, in plain words; on practice data, that it is made up and
+proves nothing) and the Passport id. Then the next steps, "Show the details" first, and stop: no closing paragraph.
+No table, no other window, no Sharpe, no drawdown, no challenge list and no web research in this answer: those are
+the details, written only when the person asks for them. Keep list numbers and dates out of the file you
+check: the check reads every bare number as a claim about the strategy.
+
+For the details, and for any other number:
+
 1. `explain` gives the Passport's own numbers in plain words, each cited to where it is stored. Build your answer
    from those findings only. Never subtract, average or annualise them yourself.
 2. Write your answer to a file (`answer.txt`) and run `check-claims` on it. Each number must sit next to its
@@ -109,7 +144,8 @@ traderos --json passport reproduce PP-...
    quote of a finding. A number it cannot tie to one stored field, or whose sign, unit or size differs, is
    refused (`INSUFFICIENT_EVIDENCE`) with the reason and the stored value: fix it or take it out, and check
    again. Send only an answer that passed.
-3. Give the four separate answers the Passport gives (data, tests, merit, freshness), never one badge.
+3. In the details, give the four separate answers the Passport gives (data, tests, merit, freshness), never one
+   badge.
 4. `show` reopens and verifies the Passport from the store; `--out` also writes its Markdown. `reproduce` reruns
    its frozen experiment as a verification replay and says whether it reproduced exactly.
 

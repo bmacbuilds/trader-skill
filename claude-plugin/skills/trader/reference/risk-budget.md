@@ -22,6 +22,47 @@ its zone; a time without a zone is refused). `--stress 0.05` is the gap beyond t
 A plan for another day is refused: make a new one with the Exit Planner. It needs no market data and no keys: it
 reads only the files named here, so it runs on a fresh store.
 
+## Quick size: one run from an entry, a stop and a max loss
+
+"How many shares?" needs four things from the person: the symbol, the entry price, the stop, and the most they will
+lose on the trade. With those, run it once and answer. Ask only for whichever of the four is missing, in one line,
+and for nothing else first: no budget, no target, no account, no other limit. Never suggest a max loss: it is theirs.
+
+Write the plan and the policy with every value they gave and these stand-ins for the rest (the numbers are an
+example), then run the one command, with no account file:
+
+```json
+{"symbol": "TSLA", "direction": "long", "date": "2026-10-19", "entry": "364.18", "stop": "358.32", "target": "370.04"}
+```
+
+```json
+{"budget": "1000000000", "cash_buffer_pct": "0", "max_position_pct": "100", "max_order_usd": "1000000000",
+ "min_order_usd": "0", "max_loss_per_trade_usd": "50", "max_daily_loss_usd": null, "max_trades_per_day": null,
+ "max_orders_per_day": null, "min_reward_risk": null, "no_entries_before": null, "no_entries_after": null,
+ "pdt_guard": false, "blocked": []}
+```
+
+```bash
+traderos --json risk assess --plan plan.json --policy policy.json --limit
+```
+
+- `date` is today in New York. If it answers `DATA_STALE`, the message names today's date: write that and run again.
+- `target`: theirs if they gave one. If not, the file still needs one: write the price as far above the entry as the
+  stop is below it. With `min_reward_risk` null it changes no number in the result. Say that no target was set, and
+  never quote the stand-in.
+- `budget` and `max_order_usd`: the money they said this is for, if they said. If not, `"1000000000"`, which caps
+  nothing: then say the size is not capped by their money, and never quote the stand-in.
+- `--limit` sizes at their entry price, so no fresh quote is needed.
+
+Answer short, in this order: the shares (`quantity`) and the loss if the stop fills at the stop (`planned_loss`); the
+loss if the price gaps past the stop (`stressed_loss`) and what the position costs, which is also its loss at zero
+(`theoretical_worst_case`); one line of what you assumed (a limit order at their entry, no profit target, no other
+limits, and no cap from their money or the cap they gave); and that a stop is an order, not a promise. Zero shares
+means one share already risks more than their max loss: say so, and that a closer stop or a bigger max loss is theirs
+to choose. Leave out the result's window and exposure lines: they are about a ticket, and a quick size is never the
+check a ticket needs (the result says so itself: `ticket_eligible` is false). End by offering the full check, with
+the money this is for, what they hold and their own limits: the steps below.
+
 ## What it reads and writes
 
 Every file is JSON read strictly: numbers as strings or integers (a float literal, `NaN` or `Infinity` is refused),
@@ -37,7 +78,8 @@ no duplicate or unknown keys, small files only. A refusal names the key.
 
 ## Step 1: set the rules once
 
-If the user has no policy file, ask them for each value in plain words and write it for them. Example
+This is for the full check, which a paper ticket needs. A quick size (above) needs none of it. If the user has
+no policy file, ask them for each value in plain words, in one round, and write it for them. Example
 values are shown; they are examples, not defaults, and every one must be the user's own answer:
 
 - **budget**: how much money this is for. Only money they can afford to lose.
@@ -67,7 +109,7 @@ it in before the check when the user wants paper orders ([paper-orders.md](paper
 
 ## Step 2: reconcile first
 
-The limits only hold if every order placed is counted. Before the check, ask the user what their broker shows
+The limits only hold if every order placed is counted. Before the full check, ask the user what their broker shows
 for today and the last few days, and write it into the account statement as they placed it (`symbol`, `side`,
 `status`: placed, filled, denied, failed or declined, `date`; optional `kind`, `max_loss`, `qty`, `stop`, and
 `ticket` when it was a TraderOS ticket). Never assume a fresh account, and never fill in an order they did not
@@ -206,8 +248,9 @@ because the move it was waiting for has mostly happened. At 9:40 it is blocked b
 
 ## Rules
 
-- Proposals and checks only. Never size money the user has not said is for this: ask for the budget and the max
-  loss.
+- Proposals and checks only. The max loss is always the user's own number: never suggest or assume one. A quick
+  size with no budget from them says it is not capped by their money; the full check sizes only money they said is
+  for this.
 - A PASS only means the plan may be shown to the user as a ticket. It is not a yes.
 - Every number comes from the policy, the plan, the account statement or the prices file. Nothing is guessed.
 - No projections: never say what a trade would make. A target is a plan, not a forecast.
