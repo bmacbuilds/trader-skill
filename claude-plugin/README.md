@@ -13,4 +13,4 @@ as the SEC asks), and sends paper orders to your own Alpaca paper account.
 
 Free and open source under the MIT license, by Brian MacDonald.
 
-Part of the Ownbox Free Skills Library: https://www.ownbox.io/free-skills
+Part of the Ownbox Free Skills Library: https://www.ownbox.app/free-skills

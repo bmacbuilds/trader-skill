@@ -1,0 +1,35 @@
+# When a push to the public repository's main carries a version with no release yet (src/traderos/__init__.py), tag it
+# v<version> and publish its release from that exact commit, as Trader's 11 sister skills do. The files come from
+# tools/release/build_release.py. install.sh on main downloads the release's tag, so this does not wait for ci: a pull
+# request is merged only when its checks pass. It attaches files built from this repository and sends nothing else.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.repository == 'bmacbuilds/trader-skill'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b  # v5.3.0
+        with:
+          python-version: "3.12"
+      - name: Tag and publish a new version
+        run: |
+          python tools/release/build_release.py "$RUNNER_TEMP/release"
+          v="$(cat "$RUNNER_TEMP/release/version.txt")"
+          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v already has its release: nothing to do"; exit 0; fi
+          gh release create "v$v" "$RUNNER_TEMP"/release/assets/* --target "$GITHUB_SHA" \
+            --title "$(cat "$RUNNER_TEMP/release/title.txt")" --notes-file "$RUNNER_TEMP/release/notes.md" --latest
