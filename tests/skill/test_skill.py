@@ -235,7 +235,7 @@ def test_the_project_skill_and_the_plugin_copy_are_byte_identical():
 def test_the_plugin_manifest_parses_and_names_the_skill():
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     assert manifest["name"] == "traderos" and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", manifest["name"])
-    assert manifest["version"] == "2.4.1"
+    assert manifest["version"] == "2.4.2"
     assert "/traderos:trader" in manifest["description"]
     # The Claude plugin directory asks for a license and an icon; the root LICENSE is MIT.
     assert manifest["license"] == "MIT" and manifest["icon"] == "./.claude-plugin/icon.png"
