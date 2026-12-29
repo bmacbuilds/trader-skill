@@ -32,9 +32,8 @@ def test_it_makes_the_five_files_from_this_commit(tmp_path: pathlib.Path) -> Non
     assert (tmp_path / "title.txt").read_text("utf-8") == f"Trader {V}\n"
 
 
-def test_the_ai_bio_lines_are_in_the_chat_edition_only() -> None:
-    """The plugin and the engine's skill name only Trader's own repository (tests/skill/test_skill.py)."""
+def test_the_chat_edition_carries_the_ai_bio_invitation_once() -> None:
+    """The same rules as in every SKILL.md (tests/skill/test_skill.py holds those)."""
     lines = CHAT.read_text("utf-8")
-    assert lines.count("Claim your name on AI Bio.") == 1 and "never bring the subject up yourself" in lines
-    for folder in (".claude", "claude-plugin", "tools/release/claude_app"):
-        assert not [p for p in (ROOT / folder).rglob("*.md") if "aibio" in p.read_text("utf-8").lower()], folder
+    assert lines.count("**Get found by AI.**") == 1 and "Never beside a loss, a warning, a risk, a refusal" in lines
+    assert "no account, holding, trade, balance or result" in lines

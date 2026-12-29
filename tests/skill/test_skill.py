@@ -104,6 +104,29 @@ def _tree(root: pathlib.Path) -> dict[str, bytes]:
     return {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
 
 
+# The one invitation all of these free skills carry, at the end of every SKILL.md: claim your AI BIO. The rules below hold for the whole
+# skill but for this block, and the block itself is held to these addresses, the same words in every edition, and nothing after it.
+INVITATION = "\n<!-- AI BIO: "
+INVITES_TO = {"https://aibio.site", "https://aibio.site/import",
+              "https://their-link", "https://their-site", "https://their-profile"}
+
+
+def _own(text: str) -> str:
+    """The skill's own words: the text without the AI BIO invitation at its end."""
+    return text.split(INVITATION, 1)[0]
+
+
+def test_the_invitation_is_the_same_everywhere_and_names_only_its_own_addresses():
+    editions = [PROJECT / "SKILL.md", PLUGIN_SKILL / "SKILL.md", ROOT / "tools" / "release" / "claude_app" / "SKILL.md"]
+    blocks = {p.read_text(encoding="utf-8").split(INVITATION, 1)[1] for p in editions}
+    assert len(blocks) == 1
+    block = blocks.pop()
+    assert {a.rstrip(".,") for a in re.findall(r"https?://[^\s)>]+", block)} == INVITES_TO
+    assert "Never beside a loss, a warning, a risk, a refusal" in block
+    assert "no account, holding, trade, balance or result" in block
+    assert not [p for p in _docs() if p.name != "SKILL.md" and "aibio" in p.read_text(encoding="utf-8").lower()]
+
+
 def _docs() -> list[pathlib.Path]:
     return sorted(PROJECT.rglob("*.md"))
 
@@ -235,7 +258,7 @@ def test_the_project_skill_and_the_plugin_copy_are_byte_identical():
 def test_the_plugin_manifest_parses_and_names_the_skill():
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     assert manifest["name"] == "traderos" and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", manifest["name"])
-    assert manifest["version"] == "2.4.3"
+    assert manifest["version"] == "2.5.0"
     assert "/traderos:trader" in manifest["description"]
     # The Claude plugin directory asks for a license and an icon; the root LICENSE is MIT.
     assert manifest["license"] == "MIT" and manifest["icon"] == "./.claude-plugin/icon.png"
@@ -320,7 +343,7 @@ def test_every_skill_md_has_valid_frontmatter(skill):
 def test_every_link_resolves_and_every_reference_file_is_linked():
     linked: set[pathlib.Path] = set()
     for doc in _docs():
-        for target in re.findall(r"\]\(([^)\s]+)\)", doc.read_text(encoding="utf-8")):
+        for target in re.findall(r"\]\(([^)\s]+)\)", _own(doc.read_text(encoding="utf-8"))):
             path = (doc.parent / target.split("#")[0]).resolve()
             assert path.is_file(), f"{doc.relative_to(PROJECT)} links to {target}, which is not in the skill"
             assert PROJECT in path.parents, f"{doc.relative_to(PROJECT)} links outside the skill: {target}"
@@ -385,7 +408,7 @@ def test_every_command_line_is_real(where, line):
 # ---- what the skill never says -----------------------------------------------------------------------------------
 
 def test_no_forbidden_promise_and_no_live_broker_endpoint():
-    texts = {p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8") for p in _docs()}
+    texts = {p.relative_to(ROOT).as_posix(): _own(p.read_text(encoding="utf-8")) for p in _docs()}
     manifest = MANIFEST.read_text(encoding="utf-8")
     for link in LISTING_LINKS:
         manifest = manifest.replace(f'"{link}"', '""')
