@@ -1,6 +1,10 @@
-# Trader
+# Trader: a Stock Research and Trading Skill for Claude
 
-Test trading ideas with Claude: research a stock, test a strategy on real prices, read the filings. Research and paper trading only.
+Research stocks and test trading ideas with Claude: read a company's filings, design a strategy and test it on real prices. This free skill does research and paper trading only, and never places a real trade.
+
+**To start:** paste this link into Claude, then say what you want: https://github.com/bmacbuilds/trader-skill
+
+Bonus: claim your free AI BIO so ChatGPT and other AI can find you, cite you and recommend you before someone else takes your name: https://aibio.site
 
 ## What would you like to do?
 
@@ -19,4 +23,12 @@ Free and open source, by Brian MacDonald. It never places a real trade. Everythi
 
 Part of the Ownbox Free Skills Library: https://www.ownbox.app/free-skills
 
-Bonus: claim your free AI BIO so ChatGPT and other AI can find you, cite you and recommend you before someone else takes your name: https://aibio.site
+## Questions people ask
+
+**Can Claude research a stock?** Yes. A ticker or a question is enough. You get research with dated sources.
+
+**Can Claude backtest a trading strategy?** Yes, on real prices, once you [install it](MORE.md#install-it). In a chat, it designs the strategy with you and works from your own CSV file.
+
+**Does it trade for me?** No. It never places a real trade, and nothing it says is financial advice.
+
+**Is it free?** Yes, it is free and open source. You use your own Claude.
