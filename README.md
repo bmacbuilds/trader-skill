@@ -21,7 +21,7 @@ as the SEC asks), and sends paper orders to your own Alpaca paper account.
 
 Free and open source, by Brian MacDonald. It never places a real trade. Everything else, and how to install it in Claude Code: [MORE.md](MORE.md).
 
-Part of the Ownbox Free Skills Library: https://www.ownbox.app/free-skills
+Part of the AI BIO Free Skills Library: https://aibio.site/skills. This skill’s page: https://aibio.site/skills/trader-skill
 
 ## Questions people ask
 
